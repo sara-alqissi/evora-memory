@@ -51,67 +51,61 @@
       user-select: none;
     }
     .deck-card.dragging { transition: none; }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .stage-enter { animation: fadeSlideUp 360ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
   </style>
 </head>
-<body class="bg-mulberry-bg text-silk-text font-body antialiased selection:bg-burgundy-btn selection:text-silk-text">
+<body class="bg-mulberry-bg text-silk-text font-body antialiased">
 
-  <div class="min-h-screen w-full max-w-[430px] mx-auto bg-mulberry-bg flex flex-col relative overflow-x-hidden shadow-2xl border-x border-mulberry-border/40">
+  <!-- Developer: set your audio file URL in EVARA_CONFIG.songUrl below or directly on src -->
+  <audio id="bg-audio" loop preload="metadata"></audio>
+
+  <div class="min-h-screen w-full max-w-[430px] mx-auto bg-mulberry-bg flex flex-col relative overflow-x-hidden">
 
     <!-- Top Persistent Bar -->
-    <header class="sticky top-0 z-50 bg-mulberry-bg/95 backdrop-blur-md border-b border-mulberry-border px-5 py-4 flex items-center justify-between gap-2">
+    <header class="sticky top-0 z-30 bg-mulberry-bg/95 border-b border-mulberry-border px-5 py-4 flex items-center justify-between gap-2">
       <!-- Music Play / Pause Pill -->
-      <button id="music-toggle-btn" type="button" aria-label="Play or pause song" class="w-10 h-10 rounded-full bg-burgundy-btn text-silk-text border border-rose-gold/30 flex items-center justify-center hover:bg-burgundy-hover active:scale-95 transition-all">
+      <button id="music-toggle-btn" type="button" aria-label="Play or pause song" class="w-10 h-10 rounded-full bg-burgundy-btn text-silk-text border border-rose-gold/30 flex items-center justify-center hover:bg-burgundy-hover transition-colors">
         <span id="music-icon" class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
       </button>
 
       <!-- Centered Evara Logo -->
-      <div class="flex items-center gap-1.5">
-        <svg class="w-4 h-4 text-rose-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <path d="M12 3L14.5 9.5L21 12L14.5 14.5L12 21L9.5 14.5L3 12L9.5 9.5L12 3Z"></path>
-        </svg>
+      <div class="flex items-center justify-center">
         <span class="font-display text-[28px] font-semibold tracking-widest uppercase text-silk-text leading-none">Evara</span>
       </div>
 
       <!-- Customize / Edit Button -->
-      <button id="open-customize-btn" type="button" dir="rtl" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-mulberry-card text-silk-text border border-mulberry-border font-arabic text-[12px] font-medium hover:bg-mulberry-border/50 active:scale-95 transition-all">
-        <span class="material-symbols-outlined text-[15px] text-rose-gold" aria-hidden="true">edit</span>
+      <button id="open-customize-btn" type="button" dir="rtl" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-mulberry-card text-silk-text border border-mulberry-border font-arabic text-[12px] font-medium hover:bg-mulberry-border/50 transition-colors">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
         <span>تخصيص</span>
       </button>
     </header>
 
-    <!-- STAGE 1: Greeting & Yes/No Card -->
-    <main id="stage-greeting" class="flex-1 px-6 py-10 flex flex-col items-center justify-center gap-8 text-center transition-opacity duration-300">
-      <div class="flex flex-col items-center gap-2">
-        <span class="font-arabic text-[12px] text-rose-gold tracking-wide" dir="rtl">رسالة خاصة من سنسال Evara</span>
-        <h1 class="font-display italic text-[42px] leading-tight text-silk-text">
+    <!-- STAGE 1: Greeting & Okay/No Card -->
+    <main id="stage-greeting" class="flex-1 px-6 py-10 flex flex-col items-center justify-center gap-8 text-center">
+      <div class="flex flex-col items-center">
+        <h1 class="font-display italic text-[44px] leading-tight text-silk-text">
           My dearest<br>
           <span id="recipient-name-display" class="not-italic font-semibold text-rose-gold">Malak</span>
         </h1>
       </div>
 
       <!-- Phrase & Action Card -->
-      <section class="w-full rounded-3xl bg-blush-card text-blush-ink p-6 border border-rose-gold/40 flex flex-col items-center gap-6 shadow-xl">
+      <section class="w-full rounded-3xl bg-blush-card text-blush-ink p-6 border border-rose-gold/40 flex flex-col items-center gap-6">
         <p id="greeting-phrase-display" class="font-display italic text-[24px] leading-snug text-blush-ink">
           “I need to say something for you…”
         </p>
 
         <div class="w-full flex items-center justify-center gap-3 pt-1">
-          <button id="yes-always-btn" type="button" class="px-7 py-3 rounded-full bg-burgundy-btn text-silk-text font-body text-[14px] font-semibold tracking-wide hover:bg-burgundy-hover active:scale-95 transition-transform shadow-md">
-            Yes, always
+          <button id="yes-always-btn" type="button" class="px-8 py-3 rounded-full bg-burgundy-btn text-silk-text font-body text-[14px] font-semibold tracking-wide hover:bg-burgundy-hover active:scale-95 transition-transform">
+            Okay
           </button>
 
-          <button id="no-btn" type="button" class="px-6 py-3 rounded-full bg-transparent text-blush-ink/70 border border-blush-ink/25 font-body text-[14px] font-medium transition-transform duration-200">
+          <button id="no-btn" type="button" class="px-6 py-3 rounded-full bg-transparent text-blush-ink/70 border border-blush-ink/25 font-body text-[14px] font-medium transition-transform">
             No
           </button>
         </div>
 
         <p id="no-hint" hidden class="font-arabic text-[12px] text-burgundy-btn font-medium" dir="rtl">
-          هذه الرسالة كُتبت لكِ وحدك… جرّبي الضغط على Yes, always
+          هذه الرسالة كُتبت لكِ وحدك… جرّبي الضغط على Okay
         </p>
       </section>
 
@@ -122,58 +116,56 @@
       </div>
     </main>
 
-    <!-- STAGE 2: Centered "You said yes" Pop-up Overlay -->
-    <div id="stage-yes-popup" hidden class="fixed inset-0 z-40 bg-mulberry-bg/80 backdrop-blur-sm flex items-center justify-center p-6 pt-20">
-      <section class="w-full max-w-[350px] rounded-3xl bg-blush-card text-blush-ink p-8 border border-rose-gold flex flex-col items-center text-center gap-6 shadow-2xl stage-enter">
-        <div class="w-16 h-16 rounded-full bg-burgundy-btn/15 text-burgundy-btn flex items-center justify-center">
-          <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+    <!-- STAGE 2: "I Love You So Much" Pop-up Message Box -->
+    <div id="stage-yes-popup" hidden class="fixed inset-0 z-50 bg-mulberry-bg/85 flex items-center justify-center p-6 opacity-0 transition-opacity duration-300 ease-out">
+      <div id="stage-yes-card" class="w-full max-w-[350px] rounded-3xl bg-blush-card text-blush-ink p-7 border border-rose-gold flex flex-col items-center text-center gap-5 scale-95 opacity-0 transition-[transform,opacity] duration-300 ease-out">
+        <div class="w-14 h-14 rounded-full bg-burgundy-btn/15 text-burgundy-btn flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
         </div>
 
-        <div class="flex flex-col gap-2">
-          <h2 class="font-display italic text-[38px] font-semibold text-blush-ink leading-none">
-            You said yes
+        <div class="flex flex-col gap-1.5">
+          <h2 class="font-display italic text-[32px] font-semibold text-blush-ink leading-tight">
+            I Love You So Much
           </h2>
           <p class="font-body text-[14px] text-blush-ink/75">
-            Take a look at our best moments together
+            Take a look on your best photos
           </p>
         </div>
 
-        <button id="open-memories-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-burgundy-btn text-silk-text font-body text-[13px] font-semibold tracking-wider uppercase hover:bg-burgundy-hover active:scale-95 transition-transform shadow-md">
+        <button id="open-memories-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-burgundy-btn text-silk-text font-body text-[13px] font-semibold tracking-wider uppercase hover:bg-burgundy-hover active:scale-95 transition-transform">
           <span>OPEN OUR MEMORIES</span>
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
         </button>
-      </section>
+      </div>
     </div>
 
     <!-- STAGE 3: Stacked Photos & Sealed Letter Memories -->
-    <main id="stage-memories" hidden class="flex-1 px-5 py-7 flex flex-col items-center gap-7 stage-enter">
+    <main id="stage-memories" hidden class="flex-1 px-5 py-7 flex flex-col items-center gap-7 opacity-0 translate-y-3 transition-[transform,opacity] duration-500 ease-out">
       <div class="text-center flex flex-col gap-1">
-        <span class="font-body text-[11px] uppercase tracking-widest text-rose-gold">Our Story</span>
-        <h2 class="font-display italic text-[36px] text-silk-text leading-tight">
+        <span class="font-label text-[11px] uppercase tracking-widest text-rose-gold">Our Story</span>
+        <h2 class="font-display italic text-[34px] text-silk-text leading-tight">
           Every moment<br>with you
         </h2>
       </div>
 
       <!-- Interactive Stacked Photo Deck -->
       <section aria-label="Stacked photo memories" class="w-full flex flex-col items-center gap-4">
-        <div id="photo-deck" class="relative w-[280px] h-[340px] flex items-center justify-center"></div>
+        <div id="photo-deck" class="relative w-[280px] h-[340px] flex items-center justify-center">
+          <!-- Cards rendered dynamically by JS -->
+        </div>
 
         <!-- Deck Controls: Arrows & Dots -->
         <div class="flex items-center justify-center gap-4">
-          <button id="prev-photo-btn" type="button" aria-label="Previous photo" class="w-9 h-9 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text flex items-center justify-center hover:bg-mulberry-border/50 active:scale-95 transition-all">
+          <button id="prev-photo-btn" type="button" aria-label="Previous photo" class="w-9 h-9 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text flex items-center justify-center hover:bg-mulberry-border/50">
             <span class="material-symbols-outlined text-[18px]">arrow_back</span>
           </button>
 
           <div id="deck-dots" class="flex items-center gap-1.5"></div>
 
-          <button id="next-photo-btn" type="button" aria-label="Next photo" class="w-9 h-9 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text flex items-center justify-center hover:bg-mulberry-border/50 active:scale-95 transition-all">
+          <button id="next-photo-btn" type="button" aria-label="Next photo" class="w-9 h-9 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text flex items-center justify-center hover:bg-mulberry-border/50">
             <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
           </button>
         </div>
-
-        <p class="font-arabic text-[12px] text-silk-muted" dir="rtl">
-          اسحبي الصورة أو اضغطي الأسهم لتقليب الصور المكدّسة
-        </p>
       </section>
 
       <!-- Days Counter Pill -->
@@ -184,23 +176,20 @@
         </span>
       </div>
 
-      <!-- Sealed Love Letter Envelope & Quick Actions -->
+      <!-- Open Your Letter Button -->
       <section class="w-full flex flex-col items-center gap-3">
-        <button id="open-letter-btn" type="button" class="w-full max-w-[320px] rounded-2xl bg-blush-card text-blush-ink p-5 border border-rose-gold flex flex-col items-center gap-3 hover:scale-[1.01] active:scale-95 transition-transform shadow-lg">
-          <div class="w-11 h-11 rounded-full bg-burgundy-btn text-silk-text flex items-center justify-center font-display text-[20px] font-semibold">
-            E
-          </div>
-          <span class="font-display italic text-[22px] text-blush-ink">Open your sealed letter</span>
-          <span class="font-arabic text-[12px] text-blush-ink/70" dir="rtl">اضغطي لفتح الرسالة والعبارات</span>
+        <button id="open-letter-btn" type="button" class="w-full max-w-[300px] inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-burgundy-btn text-silk-text border border-rose-gold/30 font-body text-[13px] font-semibold tracking-wider uppercase hover:bg-burgundy-hover active:scale-95 transition-transform">
+          <span class="material-symbols-outlined text-[18px] text-rose-gold" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+          <span>OPEN YOUR LETTER</span>
         </button>
 
-        <!-- Action Row: Add Photo / Replay Intro -->
+        <!-- Action Row: Add Photo / Back to Greeting -->
         <div class="flex items-center justify-center gap-2 pt-1" dir="rtl">
-          <button id="add-memory-photo-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text font-arabic text-[12px] font-medium hover:bg-mulberry-border/50 transition-colors">
+          <button id="add-memory-photo-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text font-arabic text-[12px] font-medium">
             <span class="material-symbols-outlined text-[16px] text-rose-gold">add_photo_alternate</span>
             <span>إضافة صورة</span>
           </button>
-          <button id="back-to-start-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-mulberry-card border border-mulberry-border text-silk-muted font-arabic text-[12px] hover:bg-mulberry-border/50 transition-colors">
+          <button id="back-to-start-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-mulberry-card border border-mulberry-border text-silk-muted font-arabic text-[12px]">
             <span class="material-symbols-outlined text-[16px]">replay</span>
             <span>إعادة العرض</span>
           </button>
@@ -215,30 +204,50 @@
 
   </div>
 
-  <!-- Letter / Quotes Modal -->
-  <div id="letter-modal" hidden class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-5">
-    <div class="w-full max-w-[360px] rounded-3xl bg-blush-card text-blush-ink p-6 border border-rose-gold flex flex-col gap-4 shadow-2xl stage-enter">
-      <div class="flex items-center justify-between">
-        <span class="font-display italic text-[24px] text-burgundy-btn font-semibold">From my heart</span>
-        <button type="button" data-close-modal="letter-modal" aria-label="Close" class="w-8 h-8 rounded-full bg-burgundy-btn/10 text-burgundy-btn flex items-center justify-center hover:bg-burgundy-btn/20">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
+  <!-- Two-Step Envelope & Letter Modal -->
+  <div id="letter-modal" hidden class="fixed inset-0 z-50 bg-mulberry-bg/85 flex items-center justify-center p-6">
+    <!-- Step 1: Sealed Love Envelope -->
+    <button id="envelope-stage" type="button" aria-label="Open sealed envelope" class="group relative w-[300px] h-[200px] rounded-2xl bg-blush-card border border-rose-gold shadow-2xl flex items-center justify-center overflow-hidden transition-[transform,opacity] duration-300 ease-out hover:scale-[1.02] active:scale-95">
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,0 150,110 300,0" fill="#EBD0D5" stroke="#D7AEB6" stroke-width="1.2"></polygon>
+        <line x1="0" y1="200" x2="115" y2="95" stroke="#D7AEB6" stroke-width="1.2"></line>
+        <line x1="300" y1="200" x2="185" y2="95" stroke="#D7AEB6" stroke-width="1.2"></line>
+      </svg>
+
+      <span class="relative z-10 w-14 h-14 rounded-full bg-burgundy-btn text-silk-text shadow-lg border-2 border-blush-card flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+        <span class="material-symbols-outlined text-[26px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+      </span>
+    </button>
+
+    <!-- Step 2: Opened Letter Message Card -->
+    <div id="letter-card-stage" hidden class="w-full max-w-[350px] rounded-3xl bg-blush-card text-blush-ink p-7 border border-rose-gold flex flex-col items-center text-center gap-5 relative opacity-0 scale-95 transition-[transform,opacity] duration-300 ease-out">
+      <button type="button" data-close-modal="letter-modal" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-burgundy-btn/10 text-burgundy-btn flex items-center justify-center">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+
+      <div class="w-14 h-14 rounded-full bg-burgundy-btn/15 text-burgundy-btn flex items-center justify-center mt-1">
+        <span class="material-symbols-outlined text-[30px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
       </div>
-      <div id="letter-quotes-list" class="flex flex-col gap-3 max-h-[45vh] overflow-y-auto">
-        <p class="font-display italic text-[20px] leading-relaxed text-blush-ink">
+
+      <h3 id="letter-title-display" class="font-display italic text-[28px] text-burgundy-btn font-semibold leading-none">
+        From my heart
+      </h3>
+
+      <div id="letter-quotes-list" class="flex flex-col gap-3">
+        <p id="letter-body-display" class="font-display italic text-[20px] leading-relaxed text-blush-ink">
           “Every time you touch this necklace, remember you carry a piece of my heart with you.”
         </p>
       </div>
-      <form id="add-quote-form" class="flex flex-col gap-2 pt-2 border-t border-blush-ink/15" dir="rtl">
-        <input id="new-quote-input" type="text" required placeholder="أضف عبارة جديدة للرسالة..." class="w-full rounded-xl bg-white border border-blush-ink/20 px-3 py-2.5 font-arabic text-[13px] text-blush-ink focus-visible:ring-2 focus-visible:ring-burgundy-btn outline-none">
-        <button type="submit" class="w-full py-2.5 rounded-full bg-burgundy-btn text-silk-text font-arabic text-[13px] font-semibold hover:bg-burgundy-hover">إضافة للرسالة</button>
-      </form>
+
+      <span id="letter-signature-display" class="font-body text-[12px] tracking-widest uppercase text-blush-ink/70">
+        Forever Yours
+      </span>
     </div>
   </div>
 
   <!-- Customize Sender Modal -->
-  <div id="customize-modal" hidden class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" dir="rtl">
-    <div class="w-full max-w-[390px] rounded-3xl bg-mulberry-card border border-mulberry-border p-5 flex flex-col gap-4 shadow-2xl stage-enter">
+  <div id="customize-modal" hidden class="fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-4" dir="rtl">
+    <div class="w-full max-w-[390px] rounded-3xl bg-mulberry-card border border-mulberry-border p-5 flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <h3 class="font-arabic text-[18px] font-bold text-silk-text">تخصيص صفحة السنسال</h3>
         <button type="button" data-close-modal="customize-modal" aria-label="إغلاق" class="w-8 h-8 rounded-full bg-mulberry-bg text-silk-text flex items-center justify-center">
@@ -251,25 +260,21 @@
           <input id="input-recipient-name" type="text" value="Malak" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none" dir="ltr">
         </label>
         <label class="flex flex-col gap-1">
-          <span class="font-arabic text-[12px] text-silk-muted">العبارة فوق زر Yes, always</span>
+          <span class="font-arabic text-[12px] text-silk-muted">العبارة فوق زر Okay</span>
           <input id="input-greeting-phrase" type="text" value="“I need to say something for you…”" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none" dir="ltr">
         </label>
         <label class="flex flex-col gap-1">
           <span class="font-arabic text-[12px] text-silk-muted">اسم الأغنية</span>
           <input id="input-song-name" type="text" value="Sunset Serenade" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none" dir="ltr">
         </label>
-        <label class="flex flex-col gap-1">
-          <span class="font-arabic text-[12px] text-silk-muted">عدد الأيام معاً</span>
-          <input id="input-days-count" type="number" min="1" value="685" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none" dir="ltr">
-        </label>
-        <button type="submit" class="w-full py-3 rounded-full bg-burgundy-btn text-silk-text font-arabic text-[14px] font-semibold hover:bg-burgundy-hover">حفظ التعديلات</button>
+        <button type="submit" class="w-full py-3 rounded-full bg-burgundy-btn text-silk-text font-arabic text-[14px] font-semibold">حفظ التعديلات</button>
       </form>
     </div>
   </div>
 
   <!-- Add Photo Modal -->
-  <div id="add-photo-modal" hidden class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" dir="rtl">
-    <div class="w-full max-w-[390px] rounded-3xl bg-mulberry-card border border-mulberry-border p-5 flex flex-col gap-4 shadow-2xl stage-enter">
+  <div id="add-photo-modal" hidden class="fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-4" dir="rtl">
+    <div class="w-full max-w-[390px] rounded-3xl bg-mulberry-card border border-mulberry-border p-5 flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <h3 class="font-arabic text-[18px] font-bold text-silk-text">إضافة صورة للألبوم المكدّس</h3>
         <button type="button" data-close-modal="add-photo-modal" aria-label="إغلاق" class="w-8 h-8 rounded-full bg-mulberry-bg text-silk-text flex items-center justify-center">
@@ -279,98 +284,135 @@
       <form id="add-photo-form" class="flex flex-col gap-3">
         <input id="photo-file-input" type="file" accept="image/*" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2 text-[13px] text-silk-muted">
         <input id="photo-caption-input" type="text" required placeholder="اكتب وصفاً قصيراً للصورة..." class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none">
-        <button type="submit" class="w-full py-3 rounded-full bg-burgundy-btn text-silk-text font-arabic text-[14px] font-semibold hover:bg-burgundy-hover">إضافة للمكدّس</button>
+        <button type="submit" class="w-full py-3 rounded-full bg-burgundy-btn text-silk-text font-arabic text-[14px] font-semibold">إضافة للمكدّس</button>
       </form>
     </div>
   </div>
 
   <script>
+    /**
+     * =========================================================
+     * DEVELOPER CONFIGURATION — EVARA KEEPSAKE
+     * Change the songUrl, songTitle, recipientName, letter, etc. here:
+     * =========================================================
+     */
+    var EVARA_CONFIG = {
+      songUrl: '', // e.g. 'assets/audio/our-song.mp3' or 'https://...'
+      songTitle: 'Sunset Serenade',
+      recipientName: 'Malak',
+      greetingPhrase: '“I need to say something for you…”'
+    };
+
+    var EVARA_LETTER_CONFIG = {
+      title: 'From my heart',
+      message: '“Every time you touch this necklace, remember you carry a piece of my heart with you.”',
+      signature: 'Forever Yours'
+    };
+
     (function () {
-      // Gentle Ambient Music Chime Engine (Web Audio API)
+      var bgAudio = document.getElementById('bg-audio');
+      if (EVARA_CONFIG.songUrl) {
+        bgAudio.src = EVARA_CONFIG.songUrl;
+      }
+      if (EVARA_CONFIG.songTitle) {
+        document.getElementById('stage1-song-label').textContent = 'Our Song: ' + EVARA_CONFIG.songTitle;
+        document.getElementById('input-song-name').value = EVARA_CONFIG.songTitle;
+      }
+      if (EVARA_CONFIG.recipientName) {
+        document.getElementById('recipient-name-display').textContent = EVARA_CONFIG.recipientName;
+        document.getElementById('input-recipient-name').value = EVARA_CONFIG.recipientName;
+      }
+      if (EVARA_CONFIG.greetingPhrase) {
+        document.getElementById('greeting-phrase-display').textContent = EVARA_CONFIG.greetingPhrase;
+        document.getElementById('input-greeting-phrase').value = EVARA_CONFIG.greetingPhrase;
+      }
+
+      document.getElementById('letter-title-display').textContent = EVARA_LETTER_CONFIG.title;
+      document.getElementById('letter-body-display').textContent = EVARA_LETTER_CONFIG.message;
+      document.getElementById('letter-signature-display').textContent = EVARA_LETTER_CONFIG.signature;
+
+      // Music Play / Pause
       var isPlaying = false;
-      var audioCtx = null;
-      var melodyTimer = null;
-      var noteStep = 0;
-      var notes = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63];
-
-      function playGentleNote() {
-        try {
-          if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          }
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = notes[noteStep % notes.length];
-          noteStep++;
-          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.15);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.3);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 1.35);
-        } catch (err) {}
-      }
-
-      function setMusicState(playing) {
-        isPlaying = playing;
+      function syncMusicIcon() {
         document.getElementById('music-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
-        if (isPlaying) {
-          playGentleNote();
-          if (!melodyTimer) melodyTimer = setInterval(playGentleNote, 1100);
-        } else {
-          if (melodyTimer) { clearInterval(melodyTimer); melodyTimer = null; }
-        }
       }
+      syncMusicIcon();
 
       document.getElementById('music-toggle-btn').addEventListener('click', function () {
-        setMusicState(!isPlaying);
+        isPlaying = !isPlaying;
+        syncMusicIcon();
+        if (bgAudio.src) {
+          if (isPlaying) {
+            bgAudio.play().catch(function () {});
+          } else {
+            bgAudio.pause();
+          }
+        }
       });
 
-      // Stage Transitions (Stage 1 -> Stage 2 Popup -> Stage 3 Memories)
+      // Stage Transitions (smooth animated flow)
       var stageGreeting = document.getElementById('stage-greeting');
       var stageYesPopup = document.getElementById('stage-yes-popup');
+      var stageYesCard = document.getElementById('stage-yes-card');
       var stageMemories = document.getElementById('stage-memories');
       var noBtn = document.getElementById('no-btn');
       var noHint = document.getElementById('no-hint');
 
       document.getElementById('yes-always-btn').addEventListener('click', function () {
-        if (!isPlaying) setMusicState(true);
-        stageGreeting.classList.add('opacity-20', 'pointer-events-none');
         stageYesPopup.hidden = false;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            stageYesPopup.classList.remove('opacity-0');
+            stageYesPopup.classList.add('opacity-100');
+            stageYesCard.classList.remove('scale-95', 'opacity-0');
+            stageYesCard.classList.add('scale-100', 'opacity-100');
+          });
+        });
       });
 
       noBtn.addEventListener('click', function () {
         noHint.hidden = false;
-        var shiftX = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.floor(Math.random() * 18));
-        var shiftY = (Math.random() > 0.5 ? 1 : -1) * 6;
-        noBtn.style.transform = 'translate(' + shiftX + 'px, ' + shiftY + 'px)';
+        noBtn.style.transform = 'translateX(' + (Math.random() > 0.5 ? '18px' : '-18px') + ')';
       });
 
       document.getElementById('open-memories-btn').addEventListener('click', function () {
-        stageYesPopup.hidden = true;
-        stageGreeting.hidden = true;
-        stageGreeting.classList.remove('opacity-20', 'pointer-events-none');
-        stageMemories.hidden = false;
-        renderDeck();
+        stageYesPopup.classList.remove('opacity-100');
+        stageYesPopup.classList.add('opacity-0');
+        stageYesCard.classList.remove('scale-100', 'opacity-100');
+        stageYesCard.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(function () {
+          stageYesPopup.hidden = true;
+          stageGreeting.hidden = true;
+          stageMemories.hidden = false;
+          renderDeck();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              stageMemories.classList.remove('opacity-0', 'translate-y-3');
+              stageMemories.classList.add('opacity-100', 'translate-y-0');
+            });
+          });
+        }, 280);
       });
 
       document.getElementById('back-to-start-btn').addEventListener('click', function () {
-        stageMemories.hidden = true;
-        stageYesPopup.hidden = true;
-        stageGreeting.hidden = false;
-        stageGreeting.classList.remove('opacity-20', 'pointer-events-none');
-        noHint.hidden = true;
-        noBtn.style.transform = '';
+        stageMemories.classList.remove('opacity-100', 'translate-y-0');
+        stageMemories.classList.add('opacity-0', 'translate-y-3');
+        setTimeout(function () {
+          stageMemories.hidden = true;
+          stageGreeting.hidden = false;
+          noHint.hidden = true;
+          noBtn.style.transform = '';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 260);
       });
 
-      // Stacked Photo Deck Data & Swipe/Arrow Logic
+      // Stacked Photo Deck Data & Drag Logic
       var photos = [
-        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDml0esawfQajyNUvIR8NcEQ_r6A8teSOuu12wiIS2s8Ugkkx_w6XsEgxM_u4tWWKga3SgvDJoaPH8XgbyBBWa0FVM0dmahNLWI2azwu9jJo8MIKRdoJdqqw3e9_A9u7WsokiXlqb5Z4tMvfrRzziLy3e1Jkt0sbasD7qxhV05UImfYqsCw6ezRL4z9fIpnvMZK0tMmyoLDhrKNSYhJdI-5oTj0dMJPC1NBdiiPg-5BYq-c-AHHcddU', caption: 'Our morning coffee together' },
-        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrB35ZV0AK3Oa-35kM4DdfDFAKBfAN4rxlMENeF704UsMSXZS8sTS1h2SphnNdVqMu7JGoiB4zbFEhyqyoCr4SbbkiTxLDGAVO3Ve5YBCOhztnoc0WRVpgko3GMXhMfqPmD1_jpi4AhvAR7jSF8hn7HBZod4lZgFmmKyud_LaERTciC26ZyIHldbcVKAQcIubHtLkSvggsoQ-gOIwkogupI34fSyD67Z-zOvP67Gb7gWAXUOkCToUF_V', caption: 'Golden hour by the sea' },
-        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrAK4nRSE6-K4Bb9DqU5VyhVGnkFJ_JBoU_A-XGwbVwDH91td_Nl8pnYZCSubMYka_4WuK8GelLAOpoAYlnFsajWnBly6v0GCkNb6DuWkogEOPFAyI34Tkja8GPxdXO8wO_A0V_G3LiDtjL3j_GVvGFCrUX1UmJVnMmbi5fX2Uec0IOGEIVesWzd_dQG-lyJsBIzEFQZmV0uSivzrJo0gE9DsZkw9pmbn0eWt80Bdqf1C_PCImQAU3a9uA', caption: 'Your first handwritten note' }
+        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrD3NPohB3FAnF5RXhX4mN8qYEbnxrjMLzcuw9KREdTd-jvVR81J5nnJAfV-WM7dvVGZmRAAsWz0tLYSKAV8iPotMQF65oGdru7-0IeDHqHbPkT5lMOOoq3R32cr6tZ4JP20peFftJhiqgmXj448ineKlTtKzCPwZ85ZdzFZRywpx8J6QYF_renVcT0gKnlC4AZ8G4V6FD9UloyfQoGeMkkssEzR4Ur36UoL9ezJdrTXW34AkXw4cKFF', caption: 'Our morning coffee together' },
+        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDME-lsBhoChrWm-PxA2jrCvWOebEKFo1aKeJP-HiYlKBDVIHr2mjKa8_Qfff_O0mqc3gdG4tYiUM54KcVDzVMkJYrmHfOcPV3MRe4MnkfLl5la7B44EKzOOtXlE7s_irBCW76q-PeHHqhqL4oUdWIecpFE-hKEttD-Ro4yjjkGX-oaYbscLtyxtIyhVV1e7zp09btKHg3ffeTtdGABWEdOmAXgMbkh-RL3k4rxJXAjqha9iElA6VpT', caption: 'Golden hour by the sea' },
+        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrBcoSSQ9aHwq-yp1Nx1a2Uu0iwrfJfdKv8Hbtt7lza_XPK1o-PXplSC0Bq2xTqC74SETAXH7ZZKipVJWh6RYM2z4E_Q9w0wUtAbRuzUBB1_s6qVTiW2wDbslxIcjm9SHPajuWQquXamDnuRhJDhIowMrUujzYzEJ68FZSxhMMJG-0pTJxF6zXeVflQ6rxlppV-bZ5EvsojCmrYZlBYTSUqwO6Xyd35x6yEgxu1iTmTbhCDvmjdPf3UqIw', caption: 'Your first handwritten note' }
       ];
       var currentIdx = 0;
 
@@ -463,9 +505,38 @@
         card.addEventListener('pointercancel', endDrag);
       }
 
+      renderDeck();
+
       // Modals
-      function openModal(id) { document.getElementById(id).hidden = false; }
+      var envelopeStage = document.getElementById('envelope-stage');
+      var letterCardStage = document.getElementById('letter-card-stage');
+
+      function openModal(id) {
+        if (id === 'letter-modal') {
+          envelopeStage.hidden = false;
+          envelopeStage.classList.remove('opacity-0', 'scale-95');
+          letterCardStage.hidden = true;
+          letterCardStage.classList.remove('opacity-100', 'scale-100');
+          letterCardStage.classList.add('opacity-0', 'scale-95');
+        }
+        document.getElementById(id).hidden = false;
+      }
       function closeModal(id) { document.getElementById(id).hidden = true; }
+
+      envelopeStage.addEventListener('click', function () {
+        envelopeStage.classList.add('opacity-0', 'scale-95');
+        setTimeout(function () {
+          envelopeStage.hidden = true;
+          letterCardStage.hidden = false;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              letterCardStage.classList.remove('opacity-0', 'scale-95');
+              letterCardStage.classList.add('opacity-100', 'scale-100');
+            });
+          });
+        }, 240);
+      });
+
       document.getElementById('open-letter-btn').addEventListener('click', function () { openModal('letter-modal'); });
       document.getElementById('open-customize-btn').addEventListener('click', function () { openModal('customize-modal'); });
       document.getElementById('add-memory-photo-btn').addEventListener('click', function () { openModal('add-photo-modal'); });
@@ -479,11 +550,9 @@
         var name = document.getElementById('input-recipient-name').value.trim();
         var phrase = document.getElementById('input-greeting-phrase').value.trim();
         var song = document.getElementById('input-song-name').value.trim();
-        var days = document.getElementById('input-days-count').value.trim();
         if (name) document.getElementById('recipient-name-display').textContent = name;
         if (phrase) document.getElementById('greeting-phrase-display').textContent = phrase;
         if (song) document.getElementById('stage1-song-label').textContent = 'Our Song: ' + song;
-        if (days) document.getElementById('days-counter-text').textContent = days + ' BEAUTIFUL DAYS TOGETHER';
         closeModal('customize-modal');
       });
 
@@ -504,20 +573,8 @@
           r.onload = function (ev) { pushPhoto(ev.target.result); };
           r.readAsDataURL(fileInput.files[0]);
         } else {
-          pushPhoto('https://lh3.googleusercontent.com/aida/ALJJyrDml0esawfQajyNUvIR8NcEQ_r6A8teSOuu12wiIS2s8Ugkkx_w6XsEgxM_u4tWWKga3SgvDJoaPH8XgbyBBWa0FVM0dmahNLWI2azwu9jJo8MIKRdoJdqqw3e9_A9u7WsokiXlqb5Z4tMvfrRzziLy3e1Jkt0sbasD7qxhV05UImfYqsCw6ezRL4z9fIpnvMZK0tMmyoLDhrKNSYhJdI-5oTj0dMJPC1NBdiiPg-5BYq-c-AHHcddU');
+          pushPhoto('https://lh3.googleusercontent.com/aida/ALJJyrD3NPohB3FAnF5RXhX4mN8qYEbnxrjMLzcuw9KREdTd-jvVR81J5nnJAfV-WM7dvVGZmRAAsWz0tLYSKAV8iPotMQF65oGdru7-0IeDHqHbPkT5lMOOoq3R32cr6tZ4JP20peFftJhiqgmXj448ineKlTtKzCPwZ85ZdzFZRywpx8J6QYF_renVcT0gKnlC4AZ8G4V6FD9UloyfQoGeMkkssEzR4Ur36UoL9ezJdrTXW34AkXw4cKFF');
         }
-      });
-
-      // Add Quote Form
-      document.getElementById('add-quote-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var q = document.getElementById('new-quote-input').value.trim();
-        if (!q) return;
-        var p = document.createElement('p');
-        p.className = 'font-display italic text-[19px] leading-relaxed text-blush-ink pt-2 border-t border-blush-ink/15';
-        p.textContent = '“' + q + '”';
-        document.getElementById('letter-quotes-list').appendChild(p);
-        e.target.reset();
       });
     })();
   </script>
