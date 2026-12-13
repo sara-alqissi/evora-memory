@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evara — Interactive Necklace Memory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'mulberry-bg': '#2C0E18',
+            'mulberry-card': '#3D1523',
+            'mulberry-border': '#66293D',
+            'burgundy-btn': '#7B1932',
+            'burgundy-hover': '#5E1125',
+            'blush-card': '#F6E2E5',
+            'blush-ink': '#3B111E',
+            'silk-text': '#FDF8F2',
+            'silk-muted': '#E7CFD5',
+            'rose-gold': '#E5B4B0',
+          },
+          fontFamily: {
+            'display': ['"Cormorant Garamond"', 'serif'],
+            'headline': ['"Cormorant Garamond"', 'serif'],
+            'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+            'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .deck-card {
+      transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 320ms ease;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .deck-card.dragging { transition: none; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stage-enter { animation: fadeSlideUp 360ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+  </style>
+</head>
+<body class="bg-mulberry-bg text-silk-text font-body antialiased selection:bg-burgundy-btn selection:text-silk-text">
+
+  <div class="min-h-screen w-full max-w-[430px] mx-auto bg-mulberry-bg flex flex-col relative overflow-x-hidden shadow-2xl border-x border-mulberry-border/40">
+
+    <!-- Top Persistent Bar -->
+    <header class="sticky top-0 z-50 bg-mulberry-bg/95 backdrop-blur-md border-b border-mulberry-border px-5 py-4 flex items-center justify-between gap-2">
+      <!-- Music Play / Pause Pill -->
+      <button id="music-toggle-btn" type="button" aria-label="Play or pause song" class="w-10 h-10 rounded-full bg-burgundy-btn text-silk-text border border-rose-gold/30 flex items-center justify-center hover:bg-burgundy-hover active:scale-95 transition-all">
+        <span id="music-icon" class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+      </button>
+
+      <!-- Centered Evara Logo -->
+      <div class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-rose-gold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 3L14.5 9.5L21 12L14.5 14.5L12 21L9.5 14.5L3 12L9.5 9.5L12 3Z"></path>
+        </svg>
+        <span class="font-display text-[28px] font-semibold tracking-widest uppercase text-silk-text leading-none">Evara</span>
+      </div>
+
+      <!-- Customize / Edit Button -->
+      <button id="open-customize-btn" type="button" dir="rtl" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-mulberry-card text-silk-text border border-mulberry-border font-arabic text-[12px] font-medium hover:bg-mulberry-border/50 active:scale-95 transition-all">
+        <span class="material-symbols-outlined text-[15px] text-rose-gold" aria-hidden="true">edit</span>
+        <span>تخصيص</span>
+      </button>
+    </header>
+
+    <!-- STAGE 1: Greeting & Yes/No Card -->
+    <main id="stage-greeting" class="flex-1 px-6 py-10 flex flex-col items-center justify-center gap-8 text-center transition-opacity duration-300">
+      <div class="flex flex-col items-center gap-2">
+        <span class="font-arabic text-[12px] text-rose-gold tracking-wide" dir="rtl">رسالة خاصة من سنسال Evara</span>
+        <h1 class="font-display italic text-[42px] leading-tight text-silk-text">
+          My dearest<br>
+          <span id="recipient-name-display" class="not-italic font-semibold text-rose-gold">Malak</span>
+        </h1>
+      </div>
+
+      <!-- Phrase & Action Card -->
+      <section class="w-full rounded-3xl bg-blush-card text-blush-ink p-6 border border-rose-gold/40 flex flex-col items-center gap-6 shadow-xl">
+        <p id="greeting-phrase-display" class="font-display italic text-[24px] leading-snug text-blush-ink">
+          “I need to say something for you…”
+        </p>
+
+        <div class="w-full flex items-center justify-center gap-3 pt-1">
+          <button id="yes-always-btn" type="button" class="px-7 py-3 rounded-full bg-burgundy-btn text-silk-text font-body text-[14px] font-semibold tracking-wide hover:bg-burgundy-hover active:scale-95 transition-transform shadow-md">
+            Yes, always
+          </button>
+
+          <button id="no-btn" type="button" class="px-6 py-3 rounded-full bg-transparent text-blush-ink/70 border border-blush-ink/25 font-body text-[14px] font-medium transition-transform duration-200">
+            No
+          </button>
+        </div>
+
+        <p id="no-hint" hidden class="font-arabic text-[12px] text-burgundy-btn font-medium" dir="rtl">
+          هذه الرسالة كُتبت لكِ وحدك… جرّبي الضغط على Yes, always
+        </p>
+      </section>
+
+      <!-- Subtle Song Indicator -->
+      <div class="flex items-center gap-2 text-silk-muted text-[12px]">
+        <span class="material-symbols-outlined text-[16px] text-rose-gold">music_note</span>
+        <span id="stage1-song-label">Our Song: Sunset Serenade</span>
+      </div>
+    </main>
+
+    <!-- STAGE 2: Centered "You said yes" Pop-up Overlay -->
+    <div id="stage-yes-popup" hidden class="fixed inset-0 z-40 bg-mulberry-bg/80 backdrop-blur-sm flex items-center justify-center p-6 pt-20">
+      <section class="w-full max-w-[350px] rounded-3xl bg-blush-card text-blush-ink p-8 border border-rose-gold flex flex-col items-center text-center gap-6 shadow-2xl stage-enter">
+        <div class="w-16 h-16 rounded-full bg-burgundy-btn/15 text-burgundy-btn flex items-center justify-center">
+          <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h2 class="font-display italic text-[38px] font-semibold text-blush-ink leading-none">
+            You said yes
+          </h2>
+          <p class="font-body text-[14px] text-blush-ink/75">
+            Take a look at our best moments together
+          </p>
+        </div>
+
+        <button id="open-memories-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-burgundy-btn text-silk-text font-body text-[13px] font-semibold tracking-wider uppercase hover:bg-burgundy-hover active:scale-95 transition-transform shadow-md">
+          <span>OPEN OUR MEMORIES</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- STAGE 3: Stacked Photos & Sealed Letter Memories -->
+    <main id="stage-memories" hidden class="flex-1 px-5 py-7 flex flex-col items-center gap-7 stage-enter">
+      <div class="text-center flex flex-col gap-1">
+        <span class="font-body text-[11px] uppercase tracking-widest text-rose-gold">Our Story</span>
+        <h2 class="font-display italic text-[36px] text-silk-text leading-tight">
+          Every moment<br>with you
+        </h2>
+      </div>
+
+      <!-- Interactive Stacked Photo Deck -->
+      <section aria-label="Stacked photo memories" class="w-full flex flex-col items-center gap-4">
+        <div id="photo-deck" class="relative w-[280px] h-[340px] flex items-center justify-center"></div>
+
+        <!-- Deck Controls: Arrows & Dots -->
+        <div class="flex items-center justify-center gap-4">
+          <button id="prev-photo-btn" type="button" aria-label="Previous photo" class="w-9 h-9 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text flex items-center justify-center hover:bg-mulberry-border/50 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          </button>
+
+          <div id="deck-dots" class="flex items-center gap-1.5"></div>
+
+          <button id="next-photo-btn" type="button" aria-label="Next photo" class="w-9 h-9 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text flex items-center justify-center hover:bg-mulberry-border/50 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </div>
+
+        <p class="font-arabic text-[12px] text-silk-muted" dir="rtl">
+          اسحبي الصورة أو اضغطي الأسهم لتقليب الصور المكدّسة
+        </p>
+      </section>
+
+      <!-- Days Counter Pill -->
+      <div class="px-5 py-2.5 rounded-full bg-mulberry-card border border-mulberry-border flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px] text-rose-gold" style="font-variation-settings: 'FILL' 1;">favorite</span>
+        <span id="days-counter-text" class="font-display text-[17px] text-silk-text tracking-wide">
+          685 BEAUTIFUL DAYS TOGETHER
+        </span>
+      </div>
+
+      <!-- Sealed Love Letter Envelope & Quick Actions -->
+      <section class="w-full flex flex-col items-center gap-3">
+        <button id="open-letter-btn" type="button" class="w-full max-w-[320px] rounded-2xl bg-blush-card text-blush-ink p-5 border border-rose-gold flex flex-col items-center gap-3 hover:scale-[1.01] active:scale-95 transition-transform shadow-lg">
+          <div class="w-11 h-11 rounded-full bg-burgundy-btn text-silk-text flex items-center justify-center font-display text-[20px] font-semibold">
+            E
+          </div>
+          <span class="font-display italic text-[22px] text-blush-ink">Open your sealed letter</span>
+          <span class="font-arabic text-[12px] text-blush-ink/70" dir="rtl">اضغطي لفتح الرسالة والعبارات</span>
+        </button>
+
+        <!-- Action Row: Add Photo / Replay Intro -->
+        <div class="flex items-center justify-center gap-2 pt-1" dir="rtl">
+          <button id="add-memory-photo-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-mulberry-card border border-mulberry-border text-silk-text font-arabic text-[12px] font-medium hover:bg-mulberry-border/50 transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-rose-gold">add_photo_alternate</span>
+            <span>إضافة صورة</span>
+          </button>
+          <button id="back-to-start-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-mulberry-card border border-mulberry-border text-silk-muted font-arabic text-[12px] hover:bg-mulberry-border/50 transition-colors">
+            <span class="material-symbols-outlined text-[16px]">replay</span>
+            <span>إعادة العرض</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto px-5 py-5 border-t border-mulberry-border text-center">
+      <span class="font-display text-[16px] tracking-widest uppercase text-rose-gold">Evara</span>
+    </footer>
+
+  </div>
+
+  <!-- Letter / Quotes Modal -->
+  <div id="letter-modal" hidden class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-5">
+    <div class="w-full max-w-[360px] rounded-3xl bg-blush-card text-blush-ink p-6 border border-rose-gold flex flex-col gap-4 shadow-2xl stage-enter">
+      <div class="flex items-center justify-between">
+        <span class="font-display italic text-[24px] text-burgundy-btn font-semibold">From my heart</span>
+        <button type="button" data-close-modal="letter-modal" aria-label="Close" class="w-8 h-8 rounded-full bg-burgundy-btn/10 text-burgundy-btn flex items-center justify-center hover:bg-burgundy-btn/20">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div id="letter-quotes-list" class="flex flex-col gap-3 max-h-[45vh] overflow-y-auto">
+        <p class="font-display italic text-[20px] leading-relaxed text-blush-ink">
+          “Every time you touch this necklace, remember you carry a piece of my heart with you.”
+        </p>
+      </div>
+      <form id="add-quote-form" class="flex flex-col gap-2 pt-2 border-t border-blush-ink/15" dir="rtl">
+        <input id="new-quote-input" type="text" required placeholder="أضف عبارة جديدة للرسالة..." class="w-full rounded-xl bg-white border border-blush-ink/20 px-3 py-2.5 font-arabic text-[13px] text-blush-ink focus-visible:ring-2 focus-visible:ring-burgundy-btn outline-none">
+        <button type="submit" class="w-full py-2.5 rounded-full bg-burgundy-btn text-silk-text font-arabic text-[13px] font-semibold hover:bg-burgundy-hover">إضافة للرسالة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customize Sender Modal -->
+  <div id="customize-modal" hidden class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" dir="rtl">
+    <div class="w-full max-w-[390px] rounded-3xl bg-mulberry-card border border-mulberry-border p-5 flex flex-col gap-4 shadow-2xl stage-enter">
+      <div class="flex items-center justify-between">
+        <h3 class="font-arabic text-[18px] font-bold text-silk-text">تخصيص صفحة السنسال</h3>
+        <button type="button" data-close-modal="customize-modal" aria-label="إغلاق" class="w-8 h-8 rounded-full bg-mulberry-bg text-silk-text flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <form id="customize-form" class="flex flex-col gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-arabic text-[12px] text-silk-muted">اسم المُهدى لها (My dearest ...)</span>
+          <input id="input-recipient-name" type="text" value="Malak" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none" dir="ltr">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-arabic text-[12px] text-silk-muted">العبارة فوق زر Yes, always</span>
+          <input id="input-greeting-phrase" type="text" value="“I need to say something for you…”" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none" dir="ltr">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-arabic text-[12px] text-silk-muted">اسم الأغنية</span>
+          <input id="input-song-name" type="text" value="Sunset Serenade" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none" dir="ltr">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-arabic text-[12px] text-silk-muted">عدد الأيام معاً</span>
+          <input id="input-days-count" type="number" min="1" value="685" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none" dir="ltr">
+        </label>
+        <button type="submit" class="w-full py-3 rounded-full bg-burgundy-btn text-silk-text font-arabic text-[14px] font-semibold hover:bg-burgundy-hover">حفظ التعديلات</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Photo Modal -->
+  <div id="add-photo-modal" hidden class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" dir="rtl">
+    <div class="w-full max-w-[390px] rounded-3xl bg-mulberry-card border border-mulberry-border p-5 flex flex-col gap-4 shadow-2xl stage-enter">
+      <div class="flex items-center justify-between">
+        <h3 class="font-arabic text-[18px] font-bold text-silk-text">إضافة صورة للألبوم المكدّس</h3>
+        <button type="button" data-close-modal="add-photo-modal" aria-label="إغلاق" class="w-8 h-8 rounded-full bg-mulberry-bg text-silk-text flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <form id="add-photo-form" class="flex flex-col gap-3">
+        <input id="photo-file-input" type="file" accept="image/*" class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2 text-[13px] text-silk-muted">
+        <input id="photo-caption-input" type="text" required placeholder="اكتب وصفاً قصيراً للصورة..." class="w-full rounded-xl bg-mulberry-bg border border-mulberry-border px-3 py-2.5 text-[14px] text-silk-text focus-visible:ring-2 focus-visible:ring-rose-gold outline-none">
+        <button type="submit" class="w-full py-3 rounded-full bg-burgundy-btn text-silk-text font-arabic text-[14px] font-semibold hover:bg-burgundy-hover">إضافة للمكدّس</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Gentle Ambient Music Chime Engine (Web Audio API)
+      var isPlaying = false;
+      var audioCtx = null;
+      var melodyTimer = null;
+      var noteStep = 0;
+      var notes = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63];
+
+      function playGentleNote() {
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notes[noteStep % notes.length];
+          noteStep++;
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 1.35);
+        } catch (err) {}
+      }
+
+      function setMusicState(playing) {
+        isPlaying = playing;
+        document.getElementById('music-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
+        if (isPlaying) {
+          playGentleNote();
+          if (!melodyTimer) melodyTimer = setInterval(playGentleNote, 1100);
+        } else {
+          if (melodyTimer) { clearInterval(melodyTimer); melodyTimer = null; }
+        }
+      }
+
+      document.getElementById('music-toggle-btn').addEventListener('click', function () {
+        setMusicState(!isPlaying);
+      });
+
+      // Stage Transitions (Stage 1 -> Stage 2 Popup -> Stage 3 Memories)
+      var stageGreeting = document.getElementById('stage-greeting');
+      var stageYesPopup = document.getElementById('stage-yes-popup');
+      var stageMemories = document.getElementById('stage-memories');
+      var noBtn = document.getElementById('no-btn');
+      var noHint = document.getElementById('no-hint');
+
+      document.getElementById('yes-always-btn').addEventListener('click', function () {
+        if (!isPlaying) setMusicState(true);
+        stageGreeting.classList.add('opacity-20', 'pointer-events-none');
+        stageYesPopup.hidden = false;
+      });
+
+      noBtn.addEventListener('click', function () {
+        noHint.hidden = false;
+        var shiftX = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.floor(Math.random() * 18));
+        var shiftY = (Math.random() > 0.5 ? 1 : -1) * 6;
+        noBtn.style.transform = 'translate(' + shiftX + 'px, ' + shiftY + 'px)';
+      });
+
+      document.getElementById('open-memories-btn').addEventListener('click', function () {
+        stageYesPopup.hidden = true;
+        stageGreeting.hidden = true;
+        stageGreeting.classList.remove('opacity-20', 'pointer-events-none');
+        stageMemories.hidden = false;
+        renderDeck();
+      });
+
+      document.getElementById('back-to-start-btn').addEventListener('click', function () {
+        stageMemories.hidden = true;
+        stageYesPopup.hidden = true;
+        stageGreeting.hidden = false;
+        stageGreeting.classList.remove('opacity-20', 'pointer-events-none');
+        noHint.hidden = true;
+        noBtn.style.transform = '';
+      });
+
+      // Stacked Photo Deck Data & Swipe/Arrow Logic
+      var photos = [
+        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrDml0esawfQajyNUvIR8NcEQ_r6A8teSOuu12wiIS2s8Ugkkx_w6XsEgxM_u4tWWKga3SgvDJoaPH8XgbyBBWa0FVM0dmahNLWI2azwu9jJo8MIKRdoJdqqw3e9_A9u7WsokiXlqb5Z4tMvfrRzziLy3e1Jkt0sbasD7qxhV05UImfYqsCw6ezRL4z9fIpnvMZK0tMmyoLDhrKNSYhJdI-5oTj0dMJPC1NBdiiPg-5BYq-c-AHHcddU', caption: 'Our morning coffee together' },
+        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrB35ZV0AK3Oa-35kM4DdfDFAKBfAN4rxlMENeF704UsMSXZS8sTS1h2SphnNdVqMu7JGoiB4zbFEhyqyoCr4SbbkiTxLDGAVO3Ve5YBCOhztnoc0WRVpgko3GMXhMfqPmD1_jpi4AhvAR7jSF8hn7HBZod4lZgFmmKyud_LaERTciC26ZyIHldbcVKAQcIubHtLkSvggsoQ-gOIwkogupI34fSyD67Z-zOvP67Gb7gWAXUOkCToUF_V', caption: 'Golden hour by the sea' },
+        { src: 'https://lh3.googleusercontent.com/aida/ALJJyrAK4nRSE6-K4Bb9DqU5VyhVGnkFJ_JBoU_A-XGwbVwDH91td_Nl8pnYZCSubMYka_4WuK8GelLAOpoAYlnFsajWnBly6v0GCkNb6DuWkogEOPFAyI34Tkja8GPxdXO8wO_A0V_G3LiDtjL3j_GVvGFCrUX1UmJVnMmbi5fX2Uec0IOGEIVesWzd_dQG-lyJsBIzEFQZmV0uSivzrJo0gE9DsZkw9pmbn0eWt80Bdqf1C_PCImQAU3a9uA', caption: 'Your first handwritten note' }
+      ];
+      var currentIdx = 0;
+
+      function renderDeck() {
+        var deck = document.getElementById('photo-deck');
+        var dots = document.getElementById('deck-dots');
+        deck.innerHTML = '';
+        dots.innerHTML = '';
+
+        for (var i = photos.length - 1; i >= 0; i--) {
+          var offset = (i - currentIdx + photos.length) % photos.length;
+          var card = document.createElement('figure');
+          card.className = 'deck-card absolute inset-0 rounded-3xl overflow-hidden bg-blush-card border-2 border-silk-text/80 shadow-xl flex flex-col';
+
+          if (offset === 0) {
+            card.style.zIndex = 30;
+            card.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1)';
+            card.style.opacity = '1';
+            attachDrag(card);
+          } else if (offset === 1) {
+            card.style.zIndex = 20;
+            card.style.transform = 'translate(14px, 8px) rotate(4deg) scale(0.95)';
+            card.style.opacity = '0.92';
+          } else {
+            card.style.zIndex = 10;
+            card.style.transform = 'translate(-14px, 12px) rotate(-4deg) scale(0.9)';
+            card.style.opacity = '0.82';
+          }
+
+          card.innerHTML =
+            '<img src="' + photos[i].src + '" alt="" class="w-full h-[280px] object-cover pointer-events-none">' +
+            '<figcaption class="flex-1 px-4 py-2.5 bg-blush-card flex items-center justify-center text-center">' +
+            '<span class="font-display italic text-[18px] text-blush-ink"></span></figcaption>';
+          card.querySelector('span').textContent = photos[i].caption;
+          deck.appendChild(card);
+        }
+
+        photos.forEach(function (_, idx) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Photo ' + (idx + 1));
+          dot.className = idx === currentIdx
+            ? 'w-5 h-2 rounded-full bg-rose-gold transition-all'
+            : 'w-2 h-2 rounded-full bg-mulberry-border transition-all';
+          dot.addEventListener('click', function () {
+            currentIdx = idx;
+            renderDeck();
+          });
+          dots.appendChild(dot);
+        });
+      }
+
+      function nextPhoto() {
+        currentIdx = (currentIdx + 1) % photos.length;
+        renderDeck();
+      }
+      function prevPhoto() {
+        currentIdx = (currentIdx - 1 + photos.length) % photos.length;
+        renderDeck();
+      }
+
+      document.getElementById('next-photo-btn').addEventListener('click', nextPhoto);
+      document.getElementById('prev-photo-btn').addEventListener('click', prevPhoto);
+
+      function attachDrag(card) {
+        var startX = 0, currentX = 0, dragging = false;
+        card.addEventListener('pointerdown', function (e) {
+          dragging = true;
+          startX = e.clientX;
+          card.classList.add('dragging');
+          card.setPointerCapture(e.pointerId);
+        });
+        card.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          currentX = e.clientX - startX;
+          card.style.transform = 'translateX(' + currentX + 'px) rotate(' + (currentX * 0.05) + 'deg)';
+        });
+        function endDrag() {
+          if (!dragging) return;
+          dragging = false;
+          card.classList.remove('dragging');
+          if (Math.abs(currentX) > 65) {
+            if (currentX < 0) nextPhoto(); else prevPhoto();
+          } else {
+            card.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1)';
+          }
+          currentX = 0;
+        }
+        card.addEventListener('pointerup', endDrag);
+        card.addEventListener('pointercancel', endDrag);
+      }
+
+      // Modals
+      function openModal(id) { document.getElementById(id).hidden = false; }
+      function closeModal(id) { document.getElementById(id).hidden = true; }
+      document.getElementById('open-letter-btn').addEventListener('click', function () { openModal('letter-modal'); });
+      document.getElementById('open-customize-btn').addEventListener('click', function () { openModal('customize-modal'); });
+      document.getElementById('add-memory-photo-btn').addEventListener('click', function () { openModal('add-photo-modal'); });
+      document.querySelectorAll('[data-close-modal]').forEach(function (b) {
+        b.addEventListener('click', function () { closeModal(b.getAttribute('data-close-modal')); });
+      });
+
+      // Customize Form
+      document.getElementById('customize-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('input-recipient-name').value.trim();
+        var phrase = document.getElementById('input-greeting-phrase').value.trim();
+        var song = document.getElementById('input-song-name').value.trim();
+        var days = document.getElementById('input-days-count').value.trim();
+        if (name) document.getElementById('recipient-name-display').textContent = name;
+        if (phrase) document.getElementById('greeting-phrase-display').textContent = phrase;
+        if (song) document.getElementById('stage1-song-label').textContent = 'Our Song: ' + song;
+        if (days) document.getElementById('days-counter-text').textContent = days + ' BEAUTIFUL DAYS TOGETHER';
+        closeModal('customize-modal');
+      });
+
+      // Add Photo Form
+      document.getElementById('add-photo-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var caption = document.getElementById('photo-caption-input').value.trim();
+        var fileInput = document.getElementById('photo-file-input');
+        function pushPhoto(src) {
+          photos.unshift({ src: src, caption: caption });
+          currentIdx = 0;
+          renderDeck();
+          closeModal('add-photo-modal');
+          document.getElementById('add-photo-form').reset();
+        }
+        if (fileInput.files && fileInput.files[0]) {
+          var r = new FileReader();
+          r.onload = function (ev) { pushPhoto(ev.target.result); };
+          r.readAsDataURL(fileInput.files[0]);
+        } else {
+          pushPhoto('https://lh3.googleusercontent.com/aida/ALJJyrDml0esawfQajyNUvIR8NcEQ_r6A8teSOuu12wiIS2s8Ugkkx_w6XsEgxM_u4tWWKga3SgvDJoaPH8XgbyBBWa0FVM0dmahNLWI2azwu9jJo8MIKRdoJdqqw3e9_A9u7WsokiXlqb5Z4tMvfrRzziLy3e1Jkt0sbasD7qxhV05UImfYqsCw6ezRL4z9fIpnvMZK0tMmyoLDhrKNSYhJdI-5oTj0dMJPC1NBdiiPg-5BYq-c-AHHcddU');
+        }
+      });
+
+      // Add Quote Form
+      document.getElementById('add-quote-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var q = document.getElementById('new-quote-input').value.trim();
+        if (!q) return;
+        var p = document.createElement('p');
+        p.className = 'font-display italic text-[19px] leading-relaxed text-blush-ink pt-2 border-t border-blush-ink/15';
+        p.textContent = '“' + q + '”';
+        document.getElementById('letter-quotes-list').appendChild(p);
+        e.target.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
